@@ -1,0 +1,272 @@
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+
+local validPasswords = {
+    ["wdsawmiasmdwimasmdw2keyowner"] = true,
+    ["chino2323gfugffggfgfgffgfgf"] = true,
+}
+
+-- Prompt for password using a simple GUI input
+local function promptPassword()
+    local screenGui = Instance.new("ScreenGui")
+    screenGui.Name = "PasswordPromptGui"
+    screenGui.Parent = player:WaitForChild("PlayerGui")
+
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(0, 350, 0, 150)
+    frame.Position = UDim2.new(0.5, -175, 0.5, -75)
+    frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    frame.BorderSizePixel = 0
+    frame.Parent = screenGui
+
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(1, 0, 0, 40)
+    title.BackgroundTransparency = 1
+    title.Text = "Enter Password"
+    title.TextColor3 = Color3.fromRGB(255, 0, 0)
+    title.Font = Enum.Font.Code
+    title.TextSize = 32
+    title.Parent = frame
+
+    local textbox = Instance.new("TextBox")
+    textbox.Size = UDim2.new(0.8, 0, 0, 35)
+    textbox.Position = UDim2.new(0.1, 0, 0, 55)
+    textbox.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    textbox.TextColor3 = Color3.fromRGB(255, 0, 0)
+    textbox.Font = Enum.Font.Code
+    textbox.TextSize = 22
+    textbox.ClearTextOnFocus = true
+    textbox.PlaceholderText = "Password"
+    textbox.Parent = frame
+    textbox.Text = ""
+
+    local infoLabel = Instance.new("TextLabel")
+    infoLabel.Size = UDim2.new(1, 0, 0, 25)
+    infoLabel.Position = UDim2.new(0, 0, 0, 95)
+    infoLabel.BackgroundTransparency = 1
+    infoLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
+    infoLabel.Font = Enum.Font.Code
+    infoLabel.TextSize = 18
+    infoLabel.Text = ""
+    infoLabel.Parent = frame
+
+    local confirmed = false
+
+    -- Function to clean up prompt
+    local function cleanup()
+        screenGui:Destroy()
+    end
+
+    local function onEnterPressed()
+        if validPasswords[textbox.Text] then
+            confirmed = true
+            cleanup()
+        else
+            infoLabel.Text = "Incorrect password, try again."
+            textbox.Text = ""
+        end
+    end
+
+    textbox.FocusLost:Connect(function(enterPressed)
+        if enterPressed then
+            onEnterPressed()
+        end
+    end)
+
+    -- Wait until password is confirmed
+    repeat
+        wait()
+    until confirmed
+
+    return true
+end
+
+-- Run password prompt, then load main GUI if correct
+local success = promptPassword()
+if success then
+    local tp1 = nil
+    local tp2 = nil
+
+    local tp1Marker = nil
+    local tp2Marker = nil
+
+    local function createMarker()
+        local part = Instance.new("Part")
+        part.Shape = Enum.PartType.Ball
+        part.Material = Enum.Material.Neon
+        part.Color = Color3.fromRGB(255, 0, 0) -- bright red
+        part.Anchored = true
+        part.CanCollide = false
+        part.Size = Vector3.new(2, 2, 2)
+        part.Name = "TPMarker"
+        part.Transparency = 0
+        return part
+    end
+
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "VloxyTPGui"
+    gui.ResetOnSpawn = false
+    gui.Parent = player:WaitForChild("PlayerGui")
+
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(0, 260, 0, 210)
+    frame.Position = UDim2.new(0.5, -130, 0.5, -105)
+    frame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+    frame.BorderSizePixel = 0
+    frame.Parent = gui
+
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(1, 0, 0, 35)
+    title.BackgroundTransparency = 1
+    title.Text = "Vloxy TP"
+    title.TextColor3 = Color3.fromRGB(255, 0, 0) -- red text
+    title.Font = Enum.Font.Code
+    title.TextSize = 28
+    title.Parent = frame
+
+    local subLabel = Instance.new("TextLabel")
+    subLabel.Size = UDim2.new(1, 0, 0, 20)
+    subLabel.Position = UDim2.new(0, 0, 0, 35)
+    subLabel.BackgroundTransparency = 1
+    subLabel.Text = "made https://discord.gg/GjQFdSvg"
+    subLabel.TextColor3 = Color3.fromRGB(255, 0, 0) -- red text
+    subLabel.Font = Enum.Font.Code
+    subLabel.TextSize = 16
+    subLabel.Parent = frame
+
+    local function createButton(text, posY)
+        local btn = Instance.new("TextButton")
+        btn.Size = UDim2.new(0.85, 0, 0, 35)
+        btn.Position = UDim2.new(0.075, 0, 0, posY)
+        btn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        btn.BorderSizePixel = 0
+        btn.TextColor3 = Color3.fromRGB(255, 0, 0) -- red text
+        btn.Font = Enum.Font.Code
+        btn.TextSize = 22
+        btn.Text = text
+        btn.Parent = frame
+        return btn
+    end
+
+    local setTP1Btn = createButton("Set TP 1", 60)
+    local gotoTP1Btn = createButton("Go to TP 1 (E)", 100)
+    local setTP2Btn = createButton("Set TP 2", 140)
+    local gotoTP2Btn = createButton("Go to TP 2 (R)", 180)
+
+    local function getHRP()
+        if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+            return player.Character.HumanoidRootPart
+        end
+        return nil
+    end
+
+    setTP1Btn.MouseButton1Click:Connect(function()
+        local hrp = getHRP()
+        if hrp then
+            tp1 = hrp.Position
+            if tp1Marker then
+                tp1Marker:Destroy()
+            end
+            tp1Marker = createMarker()
+            tp1Marker.Position = Vector3.new(tp1.X, tp1.Y + 1, tp1.Z)
+            tp1Marker.Parent = workspace
+
+            setTP1Btn.Text = "TP 1 Set!"
+            wait(1)
+            setTP1Btn.Text = "Set TP 1"
+        end
+    end)
+
+    gotoTP1Btn.MouseButton1Click:Connect(function()
+        local hrp = getHRP()
+        if tp1 and hrp then
+            hrp.CFrame = CFrame.new(tp1)
+        else
+            gotoTP1Btn.Text = "TP 1 Not Set!"
+            wait(1)
+            gotoTP1Btn.Text = "Go to TP 1 (E)"
+        end
+    end)
+
+    setTP2Btn.MouseButton1Click:Connect(function()
+        local hrp = getHRP()
+        if hrp then
+            tp2 = hrp.Position
+            if tp2Marker then
+                tp2Marker:Destroy()
+            end
+            tp2Marker = createMarker()
+            tp2Marker.Position = Vector3.new(tp2.X, tp2.Y + 1, tp2.Z)
+            tp2Marker.Parent = workspace
+
+            setTP2Btn.Text = "TP 2 Set!"
+            wait(1)
+            setTP2Btn.Text = "Set TP 2"
+        end
+    end)
+
+    gotoTP2Btn.MouseButton1Click:Connect(function()
+        local hrp = getHRP()
+        if tp2 and hrp then
+            hrp.CFrame = CFrame.new(tp2)
+        else
+            gotoTP2Btn.Text = "TP 2 Not Set!"
+            wait(1)
+            gotoTP2Btn.Text = "Go to TP 2 (R)"
+        end
+    end)
+
+    UserInputService.InputBegan:Connect(function(input, gameProcessed)
+        if gameProcessed then return end
+        if input.UserInputType == Enum.UserInputType.Keyboard then
+            local hrp = getHRP()
+            if input.KeyCode == Enum.KeyCode.E then
+                if tp1 and hrp then
+                    hrp.CFrame = CFrame.new(tp1)
+                end
+            elseif input.KeyCode == Enum.KeyCode.R then
+                if tp2 and hrp then
+                    hrp.CFrame = CFrame.new(tp2)
+                end
+            end
+        end
+    end)
+
+    -- Dragging functionality
+    local dragging
+    local dragInput
+    local dragStart
+    local startPos
+
+    local function update(input)
+        local delta = input.Position - dragStart
+        frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+
+    frame.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = true
+            dragStart = input.Position
+            startPos = frame.Position
+
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end)
+
+    frame.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement then
+            dragInput = input
+        end
+    end)
+
+    UserInputService.InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            update(input)
+        end
+    end)
+end
